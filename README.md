@@ -1,4 +1,5 @@
 # ai-job-frontend
+[![CI](https://github.com/HuynhHHuy/ai-job-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/HuynhHHuy/ai-job-frontend/actions/workflows/ci.yml)
 
 Giao diện web của **AI Job Platform**: nền tảng tuyển dụng có AI cho ứng viên (CANDIDATE), nhà tuyển dụng (RECRUITER) và quản trị (ADMIN).
 
