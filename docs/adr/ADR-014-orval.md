@@ -23,4 +23,4 @@ Backend và frontend ở hai repo (ADR-001), nên không chia sẻ type trực t
 - API đổi mà frontend chưa cập nhật thì lỗi ngay lúc build (typecheck).
 - Quy ước đặt tên trong `openapi.json` (operationId, tag theo module) quyết định tên hook; cần thống nhất khi làm S1-02.
 - Hook query của TanStack có thể prefetch hoặc refetch khi focus, nên mọi thao tác ghi phải là `POST`/`PATCH`/`DELETE`, không đặt trong `GET` (lý do tách `POST /applications/:id/open`, api-spec OQ-12).
-- **Chưa chốt:** cách frontend lấy `openapi.json` từ repo backend (sao chép file, tải từ GitHub, hay gọi `/api/docs` của API đang chạy). Quyết định ở S2-06.
+- **Đã chốt (S2-06):** `orval.config.ts` đọc mặc định `../ai-job-backend/openapi.json` (ghi đè qua biến `OPENAPI_SPEC`), sinh vào `src/lib/api/generated/` và commit code sinh ra để CI frontend chạy độc lập không cần checkout repo backend.

@@ -1,3 +1,5 @@
 allowBuilds:
+  # Used by orval to load orval.config.ts.
+  esbuild: true
   sharp: false
   unrs-resolver: false
