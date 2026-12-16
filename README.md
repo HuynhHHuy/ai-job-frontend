@@ -65,6 +65,7 @@ Backend cần cho phép CORS từ `http://localhost:3001` kèm `credentials`.
 | `pnpm start` | Chạy bản build |
 | `pnpm lint` | Lint bằng ESLint |
 | `pnpm typecheck` | Sinh type cho route rồi kiểm tra kiểu |
+| `pnpm gen:api` | Sinh client và hook TanStack Query từ `../ai-job-backend/openapi.json` bằng orval |
 
 ## Cấu trúc thư mục
 
