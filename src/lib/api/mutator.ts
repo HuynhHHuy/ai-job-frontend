@@ -1,7 +1,8 @@
 /**
  * Custom fetch mutator for Orval-generated API client (ADR-010, ADR-014).
- * Keeps the access token in memory only (never localStorage) and always sends
- * `credentials: 'include'` so the `__Secure-refresh` cookie is attached.
+ * Keeps the access token in memory only (browser-only, never SSR or localStorage),
+ * sends `credentials: 'include'`, and deduplicates `/auth/refresh` across both
+ * initial mount (React StrictMode) and concurrent 401 responses.
  */
 
 const API_ORIGIN = (
@@ -10,7 +11,28 @@ const API_ORIGIN = (
   .replace(/\/api\/v1\/?$/, "")
   .replace(/\/+$/, "");
 
+const REFRESH_PATH = "/api/v1/auth/refresh";
+
 let accessToken: string | null = null;
+/** Incremented on every explicit login/logout so stale in-flight refreshes are ignored. */
+let sessionVersion = 0;
+
+export interface RefreshedSession {
+  accessToken: string;
+  user: unknown;
+}
+
+interface SessionHandlers {
+  onRefreshed?: (session: RefreshedSession) => void;
+  onExpired?: () => void;
+}
+
+let sessionHandlers: SessionHandlers = {};
+let refreshInFlight: Promise<RefreshedSession | null> | null = null;
+
+export function setSessionHandlers(handlers: SessionHandlers): void {
+  sessionHandlers = handlers;
+}
 
 export function getAccessToken(): string | null {
   // Never read shared module-level memory during Next.js SSR.
@@ -20,6 +42,7 @@ export function getAccessToken(): string | null {
 
 export function setAccessToken(token: string | null): void {
   if (typeof window === "undefined") return;
+  sessionVersion += 1;
   accessToken = token;
 }
 
@@ -55,9 +78,60 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Shares one in-flight `POST /api/v1/auth/refresh` across StrictMode remounts
+ * and concurrent 401s so rotation never triggers reuse detection (AUTH-03 AC2).
+ * Ignores its own result if an explicit login/logout happened while in flight.
+ */
+export async function refreshSession(): Promise<RefreshedSession | null> {
+  if (typeof window === "undefined") return null;
+  if (refreshInFlight) return refreshInFlight;
+
+  const versionAtStart = sessionVersion;
+  refreshInFlight = (async () => {
+    try {
+      const res = await fetch(`${API_ORIGIN}${REFRESH_PATH}`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (sessionVersion !== versionAtStart) {
+        return null;
+      }
+      if (!res.ok) {
+        accessToken = null;
+        sessionHandlers.onExpired?.();
+        return null;
+      }
+      const data = safeJsonParse(await res.text()) as Partial<RefreshedSession>;
+      if (sessionVersion !== versionAtStart) {
+        return null;
+      }
+      if (typeof data?.accessToken !== "string") {
+        accessToken = null;
+        sessionHandlers.onExpired?.();
+        return null;
+      }
+      const session: RefreshedSession = {
+        accessToken: data.accessToken,
+        user: data.user,
+      };
+      accessToken = session.accessToken;
+      sessionHandlers.onRefreshed?.(session);
+      return session;
+    } catch {
+      return null;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+
+  return refreshInFlight;
+}
+
 export async function apiFetch<T>(
   url: string,
   options?: RequestInit,
+  retried = false,
 ): Promise<T> {
   const headers = new Headers(options?.headers);
   const token = getAccessToken();
@@ -75,12 +149,27 @@ export async function apiFetch<T>(
   const data = text ? safeJsonParse(text) : undefined;
 
   if (!res.ok) {
-    throw new ApiError(
-      res.status,
+    const errorBody =
       typeof data === "object" && data !== null
         ? (data as Partial<ApiErrorBody>)
-        : undefined,
-    );
+        : undefined;
+
+    if (
+      res.status === 401 &&
+      errorBody?.code === "UNAUTHENTICATED" &&
+      !retried &&
+      url !== REFRESH_PATH &&
+      typeof window !== "undefined"
+    ) {
+      const refreshed = await refreshSession();
+      if (refreshed) {
+        const retryHeaders = new Headers(options?.headers);
+        retryHeaders.set("Authorization", `Bearer ${refreshed.accessToken}`);
+        return apiFetch<T>(url, { ...options, headers: retryHeaders }, true);
+      }
+    }
+
+    throw new ApiError(res.status, errorBody);
   }
 
   return data as T;
