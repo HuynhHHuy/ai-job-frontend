@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { SiteHeader } from "@/components/site-header";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -29,24 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <Providers>
-          <header className="border-b border-border bg-background">
-            <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-              <Link href="/" className="font-semibold tracking-tight">
-                AI Job Platform
-              </Link>
-              <nav className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" asChild>
-                  <Link href="/">Tìm việc</Link>
-                </Button>
-                <Button variant="outline" size="sm" asChild>
-                  <Link href="/login">Đăng nhập</Link>
-                </Button>
-                <Button size="sm" asChild>
-                  <Link href="/register">Đăng ký</Link>
-                </Button>
-              </nav>
-            </div>
-          </header>
+          <SiteHeader />
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
             {children}
           </main>
