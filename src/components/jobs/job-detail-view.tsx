@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useJobsControllerGetPublicJob } from "@/lib/api/generated/jobs/jobs";
+import {
+  getJobsControllerGetPublicJobQueryKey,
+  useJobsControllerGetPublicJob,
+} from "@/lib/api/generated/jobs/jobs";
 import { ApiError } from "@/lib/api/mutator";
 import { useAuth } from "@/lib/auth/auth-context";
 import {
@@ -15,11 +18,19 @@ import {
 } from "@/lib/jobs/format";
 
 export function JobDetailView({ jobId }: { jobId: string }) {
-  const { user } = useAuth();
-  const query = useJobsControllerGetPublicJob(jobId);
+  const { user, isLoading } = useAuth();
+  const query = useJobsControllerGetPublicJob(jobId, {
+    query: {
+      enabled: !isLoading,
+      queryKey: [
+        ...getJobsControllerGetPublicJobQueryKey(jobId),
+        user?.id ?? "guest",
+      ],
+    },
+  });
   const [applyNotice, setApplyNotice] = useState(false);
 
-  if (query.isPending) {
+  if (isLoading || query.isPending) {
     return (
       <div className="space-y-4">
         <div className="h-8 w-1/2 animate-pulse rounded bg-muted" />

@@ -9,10 +9,12 @@ import { Label } from "@/components/ui/label";
 import type {
   JobCard,
   SearchControllerSearchJobsLevel,
+  SearchControllerSearchJobsParams,
   SearchControllerSearchJobsSort,
   SearchControllerSearchJobsWorkMode,
 } from "@/lib/api/generated/model";
 import { useSearchControllerSearchJobs } from "@/lib/api/generated/search/search";
+import { ApiError } from "@/lib/api/mutator";
 import {
   buildJobSearchQuery,
   formatDateVi,
@@ -77,11 +79,19 @@ function JobResultCard({ job }: { job: JobCard }) {
   );
 }
 
-export function JobSearchView() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const params = parseJobSearchParams(searchParams);
-
+/**
+ * Keyed by `searchParams.toString()` in the parent so browser Back/Forward or
+ * clicking "Tìm việc" resets all inputs to match the URL without an effect.
+ */
+function JobSearchForm({
+  params,
+  onApply,
+  onReset,
+}: {
+  params: SearchControllerSearchJobsParams;
+  onApply: (next: SearchControllerSearchJobsParams) => void;
+  onReset: () => void;
+}) {
   const [qInput, setQInput] = useState(params.q ?? "");
   const [locationInput, setLocationInput] = useState(params.location ?? "");
   const [workModeInput, setWorkModeInput] = useState<string>(
@@ -97,12 +107,7 @@ export function JobSearchView() {
   const [sortInput, setSortInput] = useState<SearchControllerSearchJobsSort>(
     params.sort ?? "newest",
   );
-
-  const query = useSearchControllerSearchJobs(params);
-
-  function pushParams(next: typeof params) {
-    router.replace(buildJobSearchQuery(next), { scroll: false });
-  }
+  const [salaryError, setSalaryError] = useState<string | null>(null);
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -113,7 +118,26 @@ export function JobSearchView() {
       ? Number.parseInt(salaryMaxInput.trim(), 10)
       : undefined;
 
-    pushParams({
+    const validMin =
+      minVal !== undefined && Number.isFinite(minVal) && minVal >= 0
+        ? minVal
+        : undefined;
+    const validMax =
+      maxVal !== undefined && Number.isFinite(maxVal) && maxVal >= 0
+        ? maxVal
+        : undefined;
+
+    if (
+      validMin !== undefined &&
+      validMax !== undefined &&
+      validMin > validMax
+    ) {
+      setSalaryError("Lương tối đa phải lớn hơn hoặc bằng lương tối thiểu.");
+      return;
+    }
+
+    setSalaryError(null);
+    onApply({
       q: qInput.trim() || undefined,
       location: locationInput.trim() || undefined,
       workMode: (workModeInput || undefined) as
@@ -122,22 +146,149 @@ export function JobSearchView() {
       level: (levelInput || undefined) as
         | SearchControllerSearchJobsLevel
         | undefined,
-      salaryMin: Number.isFinite(minVal) && (minVal ?? -1) >= 0 ? minVal : undefined,
-      salaryMax: Number.isFinite(maxVal) && (maxVal ?? -1) >= 0 ? maxVal : undefined,
+      salaryMin: validMin,
+      salaryMax: validMax,
       sort: sortInput,
       page: 1,
       pageSize: params.pageSize,
     });
   }
 
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 rounded-lg border border-border bg-card p-4"
+    >
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="search-q">Từ khoá / Kỹ năng</Label>
+          <Input
+            id="search-q"
+            placeholder="Ví dụ: Backend, NodeJS, React..."
+            value={qInput}
+            onChange={(e) => setQInput(e.target.value)}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="search-location">Địa điểm</Label>
+          <Input
+            id="search-location"
+            placeholder="Hồ Chí Minh, Hà Nội..."
+            value={locationInput}
+            onChange={(e) => setLocationInput(e.target.value)}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="search-sort">Sắp xếp</Label>
+          <select
+            id="search-sort"
+            value={sortInput}
+            onChange={(e) =>
+              setSortInput(e.target.value as SearchControllerSearchJobsSort)
+            }
+            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            <option value="newest">Mới nhất</option>
+            <option value="salary">Lương cao nhất</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="search-work-mode">Hình thức</Label>
+          <select
+            id="search-work-mode"
+            value={workModeInput}
+            onChange={(e) => setWorkModeInput(e.target.value)}
+            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            <option value="">Tất cả</option>
+            {Object.entries(WORK_MODE_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="search-level">Cấp bậc</Label>
+          <select
+            id="search-level"
+            value={levelInput}
+            onChange={(e) => setLevelInput(e.target.value)}
+            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            <option value="">Tất cả</option>
+            {Object.entries(JOB_LEVEL_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="search-salary-min">Lương tối thiểu</Label>
+          <Input
+            id="search-salary-min"
+            type="number"
+            min={0}
+            placeholder="VD: 15000000"
+            value={salaryMinInput}
+            onChange={(e) => {
+              setSalaryMinInput(e.target.value);
+              setSalaryError(null);
+            }}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="search-salary-max">Lương tối đa</Label>
+          <Input
+            id="search-salary-max"
+            type="number"
+            min={0}
+            placeholder="VD: 40000000"
+            value={salaryMaxInput}
+            onChange={(e) => {
+              setSalaryMaxInput(e.target.value);
+              setSalaryError(null);
+            }}
+          />
+        </div>
+      </div>
+
+      {salaryError && (
+        <p role="alert" className="text-xs text-destructive">
+          {salaryError}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="submit">Tìm kiếm</Button>
+        <Button type="button" variant="outline" onClick={onReset}>
+          Xoá bộ lọc
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function JobSearchView() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const paramsKey = searchParams.toString();
+  const params = parseJobSearchParams(searchParams);
+
+  const query = useSearchControllerSearchJobs(params);
+
+  function pushParams(next: SearchControllerSearchJobsParams) {
+    router.replace(buildJobSearchQuery(next), { scroll: false });
+  }
+
   function handleReset() {
-    setQInput("");
-    setLocationInput("");
-    setWorkModeInput("");
-    setLevelInput("");
-    setSalaryMinInput("");
-    setSalaryMaxInput("");
-    setSortInput("newest");
     router.replace("/", { scroll: false });
   }
 
@@ -145,6 +296,11 @@ export function JobSearchView() {
   const page = params.page ?? 1;
   const pageSize = params.pageSize ?? 12;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const queryError: unknown = query.error;
+  const errorMessage =
+    queryError instanceof ApiError
+      ? queryError.message
+      : "Không thể tải danh sách tin tuyển dụng. Vui lòng thử lại.";
 
   return (
     <div className="space-y-6">
@@ -158,112 +314,12 @@ export function JobSearchView() {
         </p>
       </section>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4 rounded-lg border border-border bg-card p-4"
-      >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="search-q">Từ khoá / Kỹ năng</Label>
-            <Input
-              id="search-q"
-              placeholder="Ví dụ: Backend, NodeJS, React..."
-              value={qInput}
-              onChange={(e) => setQInput(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="search-location">Địa điểm</Label>
-            <Input
-              id="search-location"
-              placeholder="Hồ Chí Minh, Hà Nội..."
-              value={locationInput}
-              onChange={(e) => setLocationInput(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="search-sort">Sắp xếp</Label>
-            <select
-              id="search-sort"
-              value={sortInput}
-              onChange={(e) =>
-                setSortInput(e.target.value as SearchControllerSearchJobsSort)
-              }
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            >
-              <option value="newest">Mới nhất</option>
-              <option value="salary">Lương cao nhất</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="search-work-mode">Hình thức</Label>
-            <select
-              id="search-work-mode"
-              value={workModeInput}
-              onChange={(e) => setWorkModeInput(e.target.value)}
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            >
-              <option value="">Tất cả</option>
-              {Object.entries(WORK_MODE_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="search-level">Cấp bậc</Label>
-            <select
-              id="search-level"
-              value={levelInput}
-              onChange={(e) => setLevelInput(e.target.value)}
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            >
-              <option value="">Tất cả</option>
-              {Object.entries(JOB_LEVEL_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="search-salary-min">Lương tối thiểu</Label>
-            <Input
-              id="search-salary-min"
-              type="number"
-              min={0}
-              placeholder="VD: 15000000"
-              value={salaryMinInput}
-              onChange={(e) => setSalaryMinInput(e.target.value)}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="search-salary-max">Lương tối đa</Label>
-            <Input
-              id="search-salary-max"
-              type="number"
-              min={0}
-              placeholder="VD: 40000000"
-              value={salaryMaxInput}
-              onChange={(e) => setSalaryMaxInput(e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit">Tìm kiếm</Button>
-          <Button type="button" variant="outline" onClick={handleReset}>
-            Xoá bộ lọc
-          </Button>
-        </div>
-      </form>
+      <JobSearchForm
+        key={paramsKey}
+        params={params}
+        onApply={pushParams}
+        onReset={handleReset}
+      />
 
       {query.isPending ? (
         <div className="grid gap-4 md:grid-cols-2">
@@ -276,9 +332,7 @@ export function JobSearchView() {
         </div>
       ) : query.isError ? (
         <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-6 text-center space-y-3">
-          <p className="text-sm text-destructive">
-            Không thể tải danh sách tin tuyển dụng. Vui lòng thử lại.
-          </p>
+          <p className="text-sm text-destructive">{errorMessage}</p>
           <Button variant="outline" size="sm" onClick={() => query.refetch()}>
             Thử lại
           </Button>
