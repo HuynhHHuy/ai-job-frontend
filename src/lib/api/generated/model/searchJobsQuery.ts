@@ -4,10 +4,10 @@
  * AI Job Platform API
  * OpenAPI spec version: v1
  */
-import type { SearchJobsQueryLevel } from './searchJobsQueryLevel';
-import type { SearchJobsQueryMode } from './searchJobsQueryMode';
-import type { SearchJobsQuerySort } from './searchJobsQuerySort';
-import type { SearchJobsQueryWorkMode } from './searchJobsQueryWorkMode';
+import type { SearchJobsQueryLevel } from './searchJobsQueryLevel.ts';
+import type { SearchJobsQueryMode } from './searchJobsQueryMode.ts';
+import type { SearchJobsQuerySort } from './searchJobsQuerySort.ts';
+import type { SearchJobsQueryWorkMode } from './searchJobsQueryWorkMode.ts';
 
 export interface SearchJobsQuery {
   mode?: SearchJobsQueryMode;

@@ -4,10 +4,10 @@
  * AI Job Platform API
  * OpenAPI spec version: v1
  */
-import type { RecruiterJobCurrency } from './recruiterJobCurrency';
-import type { RecruiterJobLevel } from './recruiterJobLevel';
-import type { RecruiterJobStatus } from './recruiterJobStatus';
-import type { RecruiterJobWorkMode } from './recruiterJobWorkMode';
+import type { RecruiterJobCurrency } from './recruiterJobCurrency.ts';
+import type { RecruiterJobLevel } from './recruiterJobLevel.ts';
+import type { RecruiterJobStatus } from './recruiterJobStatus.ts';
+import type { RecruiterJobWorkMode } from './recruiterJobWorkMode.ts';
 
 export interface RecruiterJob {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */

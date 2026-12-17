@@ -4,11 +4,11 @@
  * AI Job Platform API
  * OpenAPI spec version: v1
  */
-import type { PublicJobCompany } from './publicJobCompany';
-import type { PublicJobDetailCurrency } from './publicJobDetailCurrency';
-import type { PublicJobDetailLevel } from './publicJobDetailLevel';
-import type { PublicJobDetailStatus } from './publicJobDetailStatus';
-import type { PublicJobDetailWorkMode } from './publicJobDetailWorkMode';
+import type { PublicJobCompany } from './publicJobCompany.ts';
+import type { PublicJobDetailCurrency } from './publicJobDetailCurrency.ts';
+import type { PublicJobDetailLevel } from './publicJobDetailLevel.ts';
+import type { PublicJobDetailStatus } from './publicJobDetailStatus.ts';
+import type { PublicJobDetailWorkMode } from './publicJobDetailWorkMode.ts';
 
 export interface PublicJobDetail {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */

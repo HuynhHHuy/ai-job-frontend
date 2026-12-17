@@ -1,24 +1,17 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Suspense } from "react";
+import { JobSearchView } from "@/components/jobs/job-search-view";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <section className="mx-auto flex max-w-2xl flex-col items-center gap-6 py-16 text-center">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-        Tìm đúng việc, sàng lọc đúng người với AI
-      </h1>
-      <p className="text-base text-muted-foreground">
-        Nền tảng tuyển dụng hỗ trợ phân tích CV, chấm mức phù hợp và tìm việc
-        theo ngữ nghĩa.
-      </p>
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button asChild size="lg">
-          <Link href="/register">Bắt đầu ngay</Link>
-        </Button>
-        <Button asChild variant="outline" size="lg">
-          <Link href="/login">Đăng nhập</Link>
-        </Button>
-      </div>
-    </section>
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <div className="h-8 w-48 animate-pulse rounded bg-muted" />
+          <div className="h-36 animate-pulse rounded-lg bg-muted/40" />
+        </div>
+      }
+    >
+      <JobSearchView />
+    </Suspense>
   );
 }
