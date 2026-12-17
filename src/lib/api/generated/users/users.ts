@@ -23,7 +23,7 @@ import type {
   User
 } from '../model';
 
-import { apiFetch } from '../../mutator';
+import { apiFetch } from '../../mutator.ts';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];

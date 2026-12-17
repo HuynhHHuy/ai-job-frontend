@@ -4,7 +4,7 @@
  * AI Job Platform API
  * OpenAPI spec version: v1
  */
-import type { SearchJobsResponseMetaMode } from './searchJobsResponseMetaMode';
+import type { SearchJobsResponseMetaMode } from './searchJobsResponseMetaMode.ts';
 
 export type SearchJobsResponseMeta = {
   /**

@@ -4,9 +4,9 @@
  * AI Job Platform API
  * OpenAPI spec version: v1
  */
-import type { CreateJobBodyCurrency } from './createJobBodyCurrency';
-import type { CreateJobBodyLevel } from './createJobBodyLevel';
-import type { CreateJobBodyWorkMode } from './createJobBodyWorkMode';
+import type { CreateJobBodyCurrency } from './createJobBodyCurrency.ts';
+import type { CreateJobBodyLevel } from './createJobBodyLevel.ts';
+import type { CreateJobBodyWorkMode } from './createJobBodyWorkMode.ts';
 
 export interface CreateJobBody {
   /**

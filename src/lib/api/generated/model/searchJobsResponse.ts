@@ -4,8 +4,8 @@
  * AI Job Platform API
  * OpenAPI spec version: v1
  */
-import type { JobCard } from './jobCard';
-import type { SearchJobsResponseMeta } from './searchJobsResponseMeta';
+import type { JobCard } from './jobCard.ts';
+import type { SearchJobsResponseMeta } from './searchJobsResponseMeta.ts';
 
 export interface SearchJobsResponse {
   data: JobCard[];
