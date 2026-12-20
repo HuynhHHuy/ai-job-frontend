@@ -29,6 +29,7 @@ import type {
   CvListResponse,
   CvSummary,
   CvsControllerUploadCvBody,
+  ReparseCvResponse,
   SetDefaultCvBody
 } from '../model';
 
@@ -560,3 +561,70 @@ export function useCvsControllerGetDownloadUrl<TData = Awaited<ReturnType<typeof
 
 
 
+export const getCvsControllerReparseCvUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/cvs/${id}/reparse`
+}
+
+export const cvsControllerReparseCv = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<ReparseCvResponse> => {
+
+  return apiFetch<ReparseCvResponse>(getCvsControllerReparseCvUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCvsControllerReparseCvMutationKey = () => ['cvsControllerReparseCv'] as const;
+
+export const getCvsControllerReparseCvMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cvsControllerReparseCv>>, TError,CvsControllerReparseCvMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cvsControllerReparseCv>>, TError,CvsControllerReparseCvMutationVariables, TContext> => {
+
+const mutationKey = getCvsControllerReparseCvMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cvsControllerReparseCv>>, CvsControllerReparseCvMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  cvsControllerReparseCv(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CvsControllerReparseCvMutationResult = NonNullable<Awaited<ReturnType<typeof cvsControllerReparseCv>>>
+
+    export type CvsControllerReparseCvMutationError = void
+    export type CvsControllerReparseCvMutationVariables = {id: string}
+
+    export const useCvsControllerReparseCv = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cvsControllerReparseCv>>, TError,CvsControllerReparseCvMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cvsControllerReparseCv>>,
+        TError,
+        CvsControllerReparseCvMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCvsControllerReparseCvMutationOptions(options), queryClient);
+    }
