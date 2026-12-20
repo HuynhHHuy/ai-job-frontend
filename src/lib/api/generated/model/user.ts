@@ -4,8 +4,8 @@
  * AI Job Platform API
  * OpenAPI spec version: v1
  */
-import type { UserRole } from './userRole';
-import type { UserStatus } from './userStatus';
+import type { UserRole } from './userRole.ts';
+import type { UserStatus } from './userStatus.ts';
 
 export interface User {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */

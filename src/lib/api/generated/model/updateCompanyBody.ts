@@ -4,7 +4,7 @@
  * AI Job Platform API
  * OpenAPI spec version: v1
  */
-import type { UpdateCompanyBodySize } from './updateCompanyBodySize';
+import type { UpdateCompanyBodySize } from './updateCompanyBodySize.ts';
 
 export interface UpdateCompanyBody {
   /**

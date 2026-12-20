@@ -4,7 +4,7 @@
  * AI Job Platform API
  * OpenAPI spec version: v1
  */
-import type { RegisterBodyRole } from './registerBodyRole';
+import type { RegisterBodyRole } from './registerBodyRole.ts';
 
 export interface RegisterBody {
   /**

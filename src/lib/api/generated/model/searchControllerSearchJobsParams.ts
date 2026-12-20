@@ -4,10 +4,10 @@
  * AI Job Platform API
  * OpenAPI spec version: v1
  */
-import type { SearchControllerSearchJobsLevel } from './searchControllerSearchJobsLevel';
-import type { SearchControllerSearchJobsMode } from './searchControllerSearchJobsMode';
-import type { SearchControllerSearchJobsSort } from './searchControllerSearchJobsSort';
-import type { SearchControllerSearchJobsWorkMode } from './searchControllerSearchJobsWorkMode';
+import type { SearchControllerSearchJobsLevel } from './searchControllerSearchJobsLevel.ts';
+import type { SearchControllerSearchJobsMode } from './searchControllerSearchJobsMode.ts';
+import type { SearchControllerSearchJobsSort } from './searchControllerSearchJobsSort.ts';
+import type { SearchControllerSearchJobsWorkMode } from './searchControllerSearchJobsWorkMode.ts';
 
 export type SearchControllerSearchJobsParams = {
   /**

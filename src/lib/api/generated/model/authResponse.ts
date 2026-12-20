@@ -4,8 +4,8 @@
  * AI Job Platform API
  * OpenAPI spec version: v1
  */
-import type { AuthResponseExpiresIn } from './authResponseExpiresIn';
-import type { User } from './user';
+import type { AuthResponseExpiresIn } from './authResponseExpiresIn.ts';
+import type { User } from './user.ts';
 
 export interface AuthResponse {
   accessToken: string;
