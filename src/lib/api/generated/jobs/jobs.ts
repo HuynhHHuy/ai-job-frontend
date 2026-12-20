@@ -25,9 +25,11 @@ import type {
 
 import type {
   CreateJobBody,
+  MyJobsControllerListMyJobsParams,
   PublicJobDetail,
   RecruiterJob,
   RecruiterJobDetail,
+  RecruiterJobListResponse,
   UpdateJobBody
 } from '../model';
 
@@ -570,7 +572,108 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getJobsControllerReopenJobMutationOptions(options), queryClient);
     }
-    export const getMyJobsControllerGetMyJobUrl = (id: string,) => {
+    export const getMyJobsControllerListMyJobsUrl = (params?: MyJobsControllerListMyJobsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/me/jobs?${stringifiedParams}` : `/api/v1/me/jobs`
+}
+
+export const myJobsControllerListMyJobs = async (params?: MyJobsControllerListMyJobsParams, options?: Parameters<typeof apiFetch>[1]): Promise<RecruiterJobListResponse> => {
+
+  return apiFetch<RecruiterJobListResponse>(getMyJobsControllerListMyJobsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getMyJobsControllerListMyJobsQueryKey = (params?: MyJobsControllerListMyJobsParams,) => {
+    const queryKey = [
+    `/api/v1/me/jobs`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, void>;
+    }
+
+
+export const getMyJobsControllerListMyJobsQueryOptions = <TData = Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError = void>(params?: MyJobsControllerListMyJobsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMyJobsControllerListMyJobsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof myJobsControllerListMyJobs>>> = ({ signal }) => myJobsControllerListMyJobs(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError> }
+}
+
+export type MyJobsControllerListMyJobsQueryResult = NonNullable<Awaited<ReturnType<typeof myJobsControllerListMyJobs>>>
+export type MyJobsControllerListMyJobsQueryError = void
+
+
+export function useMyJobsControllerListMyJobs<TData = Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError = void>(
+ params: undefined |  MyJobsControllerListMyJobsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof myJobsControllerListMyJobs>>,
+          TError,
+          Awaited<ReturnType<typeof myJobsControllerListMyJobs>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError> }
+export function useMyJobsControllerListMyJobs<TData = Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError = void>(
+ params?: MyJobsControllerListMyJobsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof myJobsControllerListMyJobs>>,
+          TError,
+          Awaited<ReturnType<typeof myJobsControllerListMyJobs>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError> }
+export function useMyJobsControllerListMyJobs<TData = Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError = void>(
+ params?: MyJobsControllerListMyJobsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError> }
+export function useMyJobsControllerListMyJobs<TData = Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError = void>(
+ params?: MyJobsControllerListMyJobsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError> } {
+
+  const queryOptions = getMyJobsControllerListMyJobsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof myJobsControllerListMyJobs>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getMyJobsControllerGetMyJobUrl = (id: string,) => {
 
 
 

@@ -34,6 +34,16 @@ export function SiteHeader() {
           <Button variant="ghost" size="sm" asChild>
             <Link href="/">Tìm việc</Link>
           </Button>
+          {user?.role === "RECRUITER" && (
+            <>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/recruiter/jobs">Tin của tôi</Link>
+              </Button>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/recruiter/company">Công ty</Link>
+              </Button>
+            </>
+          )}
           {isLoading ? (
             <span className="h-8 w-24 rounded-md bg-muted animate-pulse" />
           ) : user ? (
