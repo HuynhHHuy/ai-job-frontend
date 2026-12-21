@@ -24,9 +24,18 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ApplicationsControllerListJobApplicationsParams,
   ApplicationsControllerListMyApplicationsParams,
+  BulkRejectBody,
+  BulkRejectResponse,
   CandidateApplication,
   CandidateApplicationListResponse,
+  ChangeApplicationStatusBody,
+  RecruiterApplicationDetail,
+  RecruiterApplicationItem,
+  RecruiterApplicationListResponse,
+  RescoreApplicationResponse,
+  RescoreJobApplicationsResponse,
   SubmitApplicationBody
 } from '../model';
 
@@ -144,7 +153,123 @@ export const useApplicationsControllerSubmitApplication = <TError = void,
       > => {
       return useMutation(getApplicationsControllerSubmitApplicationMutationOptions(options), queryClient);
     }
-    export const getApplicationsControllerListMyApplicationsUrl = (params?: ApplicationsControllerListMyApplicationsParams,) => {
+    export const getApplicationsControllerListJobApplicationsUrl = (jobId: string,
+    params?: ApplicationsControllerListJobApplicationsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/jobs/${jobId}/applications?${stringifiedParams}` : `/api/v1/jobs/${jobId}/applications`
+}
+
+/**
+ * @summary Danh sách ứng viên của một tin tuyển dụng (APP-04)
+ */
+export const applicationsControllerListJobApplications = async (jobId: string,
+    params?: ApplicationsControllerListJobApplicationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<RecruiterApplicationListResponse> => {
+
+  return apiFetch<RecruiterApplicationListResponse>(getApplicationsControllerListJobApplicationsUrl(jobId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getApplicationsControllerListJobApplicationsQueryKey = (jobId: string,
+    params?: ApplicationsControllerListJobApplicationsParams,) => {
+    const queryKey = [
+    `/api/v1/jobs/${jobId}/applications`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, void>;
+    }
+
+
+export const getApplicationsControllerListJobApplicationsQueryOptions = <TData = Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError = void>(jobId: string,
+    params?: ApplicationsControllerListJobApplicationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getApplicationsControllerListJobApplicationsQueryKey(jobId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof applicationsControllerListJobApplications>>> = ({ signal }) => applicationsControllerListJobApplications(jobId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: jobId !== null && jobId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError> }
+}
+
+export type ApplicationsControllerListJobApplicationsQueryResult = NonNullable<Awaited<ReturnType<typeof applicationsControllerListJobApplications>>>
+export type ApplicationsControllerListJobApplicationsQueryError = void
+
+
+/** @summary Danh sách ứng viên của một tin tuyển dụng (APP-04) */
+export function useApplicationsControllerListJobApplications<TData = Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError = void>(
+ jobId: string,
+    params: undefined |  ApplicationsControllerListJobApplicationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof applicationsControllerListJobApplications>>,
+          TError,
+          Awaited<ReturnType<typeof applicationsControllerListJobApplications>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError> }
+/** @summary Danh sách ứng viên của một tin tuyển dụng (APP-04) */
+export function useApplicationsControllerListJobApplications<TData = Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError = void>(
+ jobId: string,
+    params?: ApplicationsControllerListJobApplicationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof applicationsControllerListJobApplications>>,
+          TError,
+          Awaited<ReturnType<typeof applicationsControllerListJobApplications>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError> }
+/** @summary Danh sách ứng viên của một tin tuyển dụng (APP-04) */
+export function useApplicationsControllerListJobApplications<TData = Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError = void>(
+ jobId: string,
+    params?: ApplicationsControllerListJobApplicationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError> }
+/** @summary Danh sách ứng viên của một tin tuyển dụng (APP-04) */
+export function useApplicationsControllerListJobApplications<TData = Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError = void>(
+ jobId: string,
+    params?: ApplicationsControllerListJobApplicationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError> } {
+
+  const queryOptions = getApplicationsControllerListJobApplicationsQueryOptions(jobId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof applicationsControllerListJobApplications>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getApplicationsControllerListMyApplicationsUrl = (params?: ApplicationsControllerListMyApplicationsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -322,4 +447,462 @@ export const useApplicationsControllerWithdrawApplication = <TError = void,
         TContext
       > => {
       return useMutation(getApplicationsControllerWithdrawApplicationMutationOptions(options), queryClient);
+    }
+    export const getApplicationsControllerGetApplicationDetailUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/applications/${id}`
+}
+
+/**
+ * @summary Chi tiết đơn ứng tuyển cho nhà tuyển dụng (APP-05)
+ */
+export const applicationsControllerGetApplicationDetail = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<RecruiterApplicationDetail> => {
+
+  return apiFetch<RecruiterApplicationDetail>(getApplicationsControllerGetApplicationDetailUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getApplicationsControllerGetApplicationDetailQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/applications/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, void>;
+    }
+
+
+export const getApplicationsControllerGetApplicationDetailQueryOptions = <TData = Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getApplicationsControllerGetApplicationDetailQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>> = ({ signal }) => applicationsControllerGetApplicationDetail(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError> }
+}
+
+export type ApplicationsControllerGetApplicationDetailQueryResult = NonNullable<Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>>
+export type ApplicationsControllerGetApplicationDetailQueryError = void
+
+
+/** @summary Chi tiết đơn ứng tuyển cho nhà tuyển dụng (APP-05) */
+export function useApplicationsControllerGetApplicationDetail<TData = Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError = void>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>,
+          TError,
+          Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError> }
+/** @summary Chi tiết đơn ứng tuyển cho nhà tuyển dụng (APP-05) */
+export function useApplicationsControllerGetApplicationDetail<TData = Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>,
+          TError,
+          Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError> }
+/** @summary Chi tiết đơn ứng tuyển cho nhà tuyển dụng (APP-05) */
+export function useApplicationsControllerGetApplicationDetail<TData = Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError> }
+/** @summary Chi tiết đơn ứng tuyển cho nhà tuyển dụng (APP-05) */
+export function useApplicationsControllerGetApplicationDetail<TData = Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError> } {
+
+  const queryOptions = getApplicationsControllerGetApplicationDetailQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof applicationsControllerGetApplicationDetail>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getApplicationsControllerOpenApplicationUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/applications/${id}/open`
+}
+
+/**
+ * @summary Đánh dấu đã mở đơn (SUBMITTED -> REVIEWING, APP-05 AC3)
+ */
+export const applicationsControllerOpenApplication = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<RecruiterApplicationItem> => {
+
+  return apiFetch<RecruiterApplicationItem>(getApplicationsControllerOpenApplicationUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getApplicationsControllerOpenApplicationMutationKey = () => ['applicationsControllerOpenApplication'] as const;
+
+export const getApplicationsControllerOpenApplicationMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerOpenApplication>>, TError,ApplicationsControllerOpenApplicationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerOpenApplication>>, TError,ApplicationsControllerOpenApplicationMutationVariables, TContext> => {
+
+const mutationKey = getApplicationsControllerOpenApplicationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applicationsControllerOpenApplication>>, ApplicationsControllerOpenApplicationMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  applicationsControllerOpenApplication(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApplicationsControllerOpenApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof applicationsControllerOpenApplication>>>
+
+    export type ApplicationsControllerOpenApplicationMutationError = void
+    export type ApplicationsControllerOpenApplicationMutationVariables = {id: string}
+
+    /** @summary Đánh dấu đã mở đơn (SUBMITTED -> REVIEWING, APP-05 AC3) */
+export const useApplicationsControllerOpenApplication = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerOpenApplication>>, TError,ApplicationsControllerOpenApplicationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof applicationsControllerOpenApplication>>,
+        TError,
+        ApplicationsControllerOpenApplicationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApplicationsControllerOpenApplicationMutationOptions(options), queryClient);
+    }
+    export const getApplicationsControllerChangeApplicationStatusUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/applications/${id}/status`
+}
+
+/**
+ * @summary Đổi trạng thái đơn ứng tuyển theo BR-05 (APP-05)
+ */
+export const applicationsControllerChangeApplicationStatus = async (id: string,
+    changeApplicationStatusBody: ChangeApplicationStatusBody, options?: Parameters<typeof apiFetch>[1]): Promise<RecruiterApplicationItem> => {
+
+  return apiFetch<RecruiterApplicationItem>(getApplicationsControllerChangeApplicationStatusUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(changeApplicationStatusBody)
+  }
+);}
+
+
+
+
+
+export const getApplicationsControllerChangeApplicationStatusMutationKey = () => ['applicationsControllerChangeApplicationStatus'] as const;
+
+export const getApplicationsControllerChangeApplicationStatusMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerChangeApplicationStatus>>, TError,ApplicationsControllerChangeApplicationStatusMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerChangeApplicationStatus>>, TError,ApplicationsControllerChangeApplicationStatusMutationVariables, TContext> => {
+
+const mutationKey = getApplicationsControllerChangeApplicationStatusMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applicationsControllerChangeApplicationStatus>>, ApplicationsControllerChangeApplicationStatusMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  applicationsControllerChangeApplicationStatus(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApplicationsControllerChangeApplicationStatusMutationResult = NonNullable<Awaited<ReturnType<typeof applicationsControllerChangeApplicationStatus>>>
+    export type ApplicationsControllerChangeApplicationStatusMutationBody = ChangeApplicationStatusBody
+    export type ApplicationsControllerChangeApplicationStatusMutationError = void
+    export type ApplicationsControllerChangeApplicationStatusMutationVariables = {id: string;data: ChangeApplicationStatusBody}
+
+    /** @summary Đổi trạng thái đơn ứng tuyển theo BR-05 (APP-05) */
+export const useApplicationsControllerChangeApplicationStatus = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerChangeApplicationStatus>>, TError,ApplicationsControllerChangeApplicationStatusMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof applicationsControllerChangeApplicationStatus>>,
+        TError,
+        ApplicationsControllerChangeApplicationStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApplicationsControllerChangeApplicationStatusMutationOptions(options), queryClient);
+    }
+    export const getApplicationsControllerBulkRejectApplicationsUrl = (jobId: string,) => {
+
+
+
+
+  return `/api/v1/jobs/${jobId}/applications/bulk-reject`
+}
+
+/**
+ * @summary Loại nhiều đơn ứng tuyển cùng lúc (APP-06)
+ */
+export const applicationsControllerBulkRejectApplications = async (jobId: string,
+    bulkRejectBody: BulkRejectBody, options?: Parameters<typeof apiFetch>[1]): Promise<BulkRejectResponse> => {
+
+  return apiFetch<BulkRejectResponse>(getApplicationsControllerBulkRejectApplicationsUrl(jobId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bulkRejectBody)
+  }
+);}
+
+
+
+
+
+export const getApplicationsControllerBulkRejectApplicationsMutationKey = () => ['applicationsControllerBulkRejectApplications'] as const;
+
+export const getApplicationsControllerBulkRejectApplicationsMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerBulkRejectApplications>>, TError,ApplicationsControllerBulkRejectApplicationsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerBulkRejectApplications>>, TError,ApplicationsControllerBulkRejectApplicationsMutationVariables, TContext> => {
+
+const mutationKey = getApplicationsControllerBulkRejectApplicationsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applicationsControllerBulkRejectApplications>>, ApplicationsControllerBulkRejectApplicationsMutationVariables> = (props) => {
+          const {jobId,data} = props ?? {};
+
+          return  applicationsControllerBulkRejectApplications(jobId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApplicationsControllerBulkRejectApplicationsMutationResult = NonNullable<Awaited<ReturnType<typeof applicationsControllerBulkRejectApplications>>>
+    export type ApplicationsControllerBulkRejectApplicationsMutationBody = BulkRejectBody
+    export type ApplicationsControllerBulkRejectApplicationsMutationError = void
+    export type ApplicationsControllerBulkRejectApplicationsMutationVariables = {jobId: string;data: BulkRejectBody}
+
+    /** @summary Loại nhiều đơn ứng tuyển cùng lúc (APP-06) */
+export const useApplicationsControllerBulkRejectApplications = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerBulkRejectApplications>>, TError,ApplicationsControllerBulkRejectApplicationsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof applicationsControllerBulkRejectApplications>>,
+        TError,
+        ApplicationsControllerBulkRejectApplicationsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApplicationsControllerBulkRejectApplicationsMutationOptions(options), queryClient);
+    }
+    export const getApplicationsControllerRescoreApplicationUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/applications/${id}/rescore`
+}
+
+/**
+ * @summary Chấm lại một đơn ứng tuyển (AI-02 AC3)
+ */
+export const applicationsControllerRescoreApplication = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<RescoreApplicationResponse> => {
+
+  return apiFetch<RescoreApplicationResponse>(getApplicationsControllerRescoreApplicationUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getApplicationsControllerRescoreApplicationMutationKey = () => ['applicationsControllerRescoreApplication'] as const;
+
+export const getApplicationsControllerRescoreApplicationMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerRescoreApplication>>, TError,ApplicationsControllerRescoreApplicationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerRescoreApplication>>, TError,ApplicationsControllerRescoreApplicationMutationVariables, TContext> => {
+
+const mutationKey = getApplicationsControllerRescoreApplicationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applicationsControllerRescoreApplication>>, ApplicationsControllerRescoreApplicationMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  applicationsControllerRescoreApplication(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApplicationsControllerRescoreApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof applicationsControllerRescoreApplication>>>
+
+    export type ApplicationsControllerRescoreApplicationMutationError = void
+    export type ApplicationsControllerRescoreApplicationMutationVariables = {id: string}
+
+    /** @summary Chấm lại một đơn ứng tuyển (AI-02 AC3) */
+export const useApplicationsControllerRescoreApplication = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerRescoreApplication>>, TError,ApplicationsControllerRescoreApplicationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof applicationsControllerRescoreApplication>>,
+        TError,
+        ApplicationsControllerRescoreApplicationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApplicationsControllerRescoreApplicationMutationOptions(options), queryClient);
+    }
+    export const getApplicationsControllerRescoreJobApplicationsUrl = (jobId: string,) => {
+
+
+
+
+  return `/api/v1/jobs/${jobId}/applications/rescore`
+}
+
+/**
+ * @summary Chấm lại tất cả đơn của tin (JOB-03 AC6)
+ */
+export const applicationsControllerRescoreJobApplications = async (jobId: string, options?: Parameters<typeof apiFetch>[1]): Promise<RescoreJobApplicationsResponse> => {
+
+  return apiFetch<RescoreJobApplicationsResponse>(getApplicationsControllerRescoreJobApplicationsUrl(jobId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getApplicationsControllerRescoreJobApplicationsMutationKey = () => ['applicationsControllerRescoreJobApplications'] as const;
+
+export const getApplicationsControllerRescoreJobApplicationsMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerRescoreJobApplications>>, TError,ApplicationsControllerRescoreJobApplicationsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerRescoreJobApplications>>, TError,ApplicationsControllerRescoreJobApplicationsMutationVariables, TContext> => {
+
+const mutationKey = getApplicationsControllerRescoreJobApplicationsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applicationsControllerRescoreJobApplications>>, ApplicationsControllerRescoreJobApplicationsMutationVariables> = (props) => {
+          const {jobId} = props ?? {};
+
+          return  applicationsControllerRescoreJobApplications(jobId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApplicationsControllerRescoreJobApplicationsMutationResult = NonNullable<Awaited<ReturnType<typeof applicationsControllerRescoreJobApplications>>>
+
+    export type ApplicationsControllerRescoreJobApplicationsMutationError = void
+    export type ApplicationsControllerRescoreJobApplicationsMutationVariables = {jobId: string}
+
+    /** @summary Chấm lại tất cả đơn của tin (JOB-03 AC6) */
+export const useApplicationsControllerRescoreJobApplications = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationsControllerRescoreJobApplications>>, TError,ApplicationsControllerRescoreJobApplicationsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof applicationsControllerRescoreJobApplications>>,
+        TError,
+        ApplicationsControllerRescoreJobApplicationsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApplicationsControllerRescoreJobApplicationsMutationOptions(options), queryClient);
     }
