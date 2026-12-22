@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -548,6 +548,8 @@ function RescoreAllOffer({ job }: { job: RecruiterJobDetail }) {
 export function EditJobView({ jobId }: { jobId: string }) {
   const query = useMyJobsControllerGetMyJob(jobId);
   const [staleJob, setStaleJob] = useState<RecruiterJobDetail | null>(null);
+  // Next keeps a left page's state (cacheComponents): show the form next time.
+  useEffect(() => () => setStaleJob(null), []);
 
   if (staleJob) {
     return <RescoreAllOffer job={staleJob} />;
