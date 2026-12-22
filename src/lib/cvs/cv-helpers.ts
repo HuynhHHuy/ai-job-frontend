@@ -1,5 +1,5 @@
 import type { CvSummary } from "../api/generated/model/index.ts";
-import { ApiError } from "../api/mutator.ts";
+import { ApiError, apiErrorMessage } from "../api/mutator.ts";
 
 export type CvAiStatus = CvSummary["aiStatus"];
 
@@ -79,9 +79,7 @@ const CV_ERROR_MESSAGES: Record<string, string> = {
 };
 
 export function formatCvApiError(error: unknown, fallback: string): string {
-  // UNKNOWN_ERROR: no API error body (a proxy's 502), only "HTTP 502".
-  if (error instanceof ApiError && error.code !== "UNKNOWN_ERROR") {
-    return CV_ERROR_MESSAGES[error.code] ?? error.message;
-  }
-  return fallback;
+  const known =
+    error instanceof ApiError ? CV_ERROR_MESSAGES[error.code] : undefined;
+  return known ?? apiErrorMessage(error, fallback);
 }
