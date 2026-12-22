@@ -78,6 +78,14 @@ export class ApiError extends Error {
   }
 }
 
+/** The API's Vietnamese message, or `fallback` when the failure has none. */
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  // UNKNOWN_ERROR: no API error body (a proxy's 502), only "HTTP 502".
+  return error instanceof ApiError && error.code !== "UNKNOWN_ERROR"
+    ? error.message
+    : fallback;
+}
+
 /**
  * Shares one in-flight `POST /api/v1/auth/refresh` across StrictMode remounts
  * and concurrent 401s so rotation never triggers reuse detection (AUTH-03 AC2).

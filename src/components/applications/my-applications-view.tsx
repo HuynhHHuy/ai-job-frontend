@@ -12,7 +12,7 @@ import {
   useApplicationsControllerWithdrawApplication,
 } from "@/lib/api/generated/applications/applications";
 import type { CandidateApplication } from "@/lib/api/generated/model";
-import { ApiError } from "@/lib/api/mutator";
+import { apiErrorMessage } from "@/lib/api/mutator";
 import {
   APPLICATION_STATUS_LABELS,
   canWithdraw,
@@ -69,9 +69,7 @@ export function MyApplicationsView() {
       setError(
         current
           ? `Không rút được đơn: đơn đang ở trạng thái "${APPLICATION_STATUS_LABELS[current]}".`
-          : err instanceof ApiError && err.code !== "UNKNOWN_ERROR"
-            ? err.message
-            : "Không thể rút đơn. Vui lòng thử lại.",
+          : apiErrorMessage(err, "Không thể rút đơn. Vui lòng thử lại."),
       );
     }
     await queryClient.invalidateQueries({
