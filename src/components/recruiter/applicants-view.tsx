@@ -27,6 +27,7 @@ import { ApiError, apiErrorMessage } from "@/lib/api/mutator";
 import {
   APPLICANTS_PAGE_SIZE,
   buildApplicantQuery,
+  buildApplicationHref,
   isFinalStatus,
   isScoring,
   parseApplicantParams,
@@ -402,7 +403,15 @@ function ApplicantTable({
                       onChange={() => toggle(row.id)}
                     />
                   </td>
-                  <td className="p-3 font-medium">{row.candidate.fullName}</td>
+                  <td className="p-3 font-medium">
+                    <Link
+                      href={buildApplicationHref(row.id, params)}
+                      prefetch={false}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {row.candidate.fullName}
+                    </Link>
+                  </td>
                   <td className="p-3">
                     {row.matchScore === null ? (
                       "—"

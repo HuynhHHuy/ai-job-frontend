@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   APPLICANTS_PAGE_SIZE,
   buildApplicantQuery,
+  findNeighbours,
   hasScoredContentChanged,
   parseApplicantParams,
 } from "./applicants.ts";
@@ -44,4 +45,18 @@ test("only edits to scored content count as a change (JOB-03 AC6)", () => {
     false,
   );
   assert.equal(hasScoredContentChanged(copy(), copy({ requirements: "r2" })), true);
+});
+
+test("Prev/Next follow the list order across pages (APP-05 AC5)", () => {
+  const page = ["c", "d"];
+  assert.deepEqual(findNeighbours("c", 2, page, ["a", "b"], ["e"]), {
+    prev: { id: "b", page: 1 },
+    next: { id: "d", page: 2 },
+  });
+  assert.deepEqual(findNeighbours("d", 2, page, ["a", "b"], ["e"]), {
+    prev: { id: "c", page: 2 },
+    next: { id: "e", page: 3 },
+  });
+  assert.deepEqual(findNeighbours("a", 1, ["a"], [], []), { prev: null, next: null });
+  assert.deepEqual(findNeighbours("gone", 1, page, [], []), { prev: null, next: null });
 });

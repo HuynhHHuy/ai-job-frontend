@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useCvsControllerGetMyCv } from "@/lib/api/generated/cvs/cvs";
+import type { ParsedCv } from "@/lib/api/generated/model";
 import { formatCvApiError, type CvAiStatus } from "@/lib/cvs/cv-helpers";
 
 interface CvDetailPanelProps {
@@ -59,8 +60,11 @@ export function CvDetailPanel({ cvId, aiStatus }: CvDetailPanelProps) {
     );
   }
 
-  const parsed = data.parsed;
+  return <ParsedCvDetails parsed={data.parsed} />;
+}
 
+/** Fields the AI extracted from a CV (AI-01 AC1); shared by W04 and W13. */
+export function ParsedCvDetails({ parsed }: { parsed: ParsedCv }) {
   return (
     <div className="mt-4 space-y-4 rounded-md border border-border bg-muted/20 p-4 text-sm">
       <div className="grid gap-2 sm:grid-cols-2">

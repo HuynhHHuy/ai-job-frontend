@@ -76,6 +76,42 @@ export function buildApplicantQuery(
   return text ? `?${text}` : "";
 }
 
+/** W13 link that carries the W12 filters, so Prev/Next follow the same order (APP-05 AC5). */
+export function buildApplicationHref(
+  applicationId: string,
+  params: ApplicationsControllerListJobApplicationsParams,
+): string {
+  return `/recruiter/applications/${applicationId}${buildApplicantQuery(params)}`;
+}
+
+export interface ApplicationNeighbour {
+  id: string;
+  page: number;
+}
+
+/**
+ * The applications before and after `id` in the list order (APP-05 AC5).
+ * `before` and `after` are the ids on the adjacent pages.
+ */
+export function findNeighbours(
+  id: string,
+  page: number,
+  ids: readonly string[],
+  before: readonly string[],
+  after: readonly string[],
+): { prev: ApplicationNeighbour | null; next: ApplicationNeighbour | null } {
+  const index = ids.indexOf(id);
+  if (index === -1) return { prev: null, next: null };
+  const at = (neighbour: string | undefined, neighbourPage: number) =>
+    neighbour ? { id: neighbour, page: neighbourPage } : null;
+  return {
+    prev:
+      index > 0 ? at(ids[index - 1], page) : at(before.at(-1), page - 1),
+    next:
+      index < ids.length - 1 ? at(ids[index + 1], page) : at(after[0], page + 1),
+  };
+}
+
 type ScoredContent = Pick<
   RecruiterJob,
   | "title"
