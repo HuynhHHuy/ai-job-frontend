@@ -84,4 +84,12 @@ describe("cv-helpers (S5-08)", () => {
     );
     assert.equal(formatCvApiError(null, "Fallback"), "Fallback");
   });
+
+  it("falls back when the error has no message for users", () => {
+    assert.equal(
+      formatCvApiError(new TypeError("Failed to fetch"), "Fallback"),
+      "Fallback",
+    );
+    assert.equal(formatCvApiError(new ApiError(502), "Fallback"), "Fallback");
+  });
 });

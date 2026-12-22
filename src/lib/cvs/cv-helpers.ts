@@ -79,11 +79,9 @@ const CV_ERROR_MESSAGES: Record<string, string> = {
 };
 
 export function formatCvApiError(error: unknown, fallback: string): string {
-  if (error instanceof ApiError) {
-    return CV_ERROR_MESSAGES[error.code] ?? error.message ?? fallback;
-  }
-  if (error instanceof Error && error.message) {
-    return error.message;
+  // UNKNOWN_ERROR: no API error body (a proxy's 502), only "HTTP 502".
+  if (error instanceof ApiError && error.code !== "UNKNOWN_ERROR") {
+    return CV_ERROR_MESSAGES[error.code] ?? error.message;
   }
   return fallback;
 }
