@@ -3,10 +3,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useApplicationsControllerRescoreJobApplications } from "@/lib/api/generated/applications/applications";
 import {
   getJobsControllerGetPublicJobQueryKey,
   getMyJobsControllerGetMyJobQueryKey,
@@ -21,7 +22,8 @@ import type {
   CreateJobBodyWorkMode,
   RecruiterJobDetail,
 } from "@/lib/api/generated/model";
-import { ApiError } from "@/lib/api/mutator";
+import { ApiError, apiErrorMessage } from "@/lib/api/mutator";
+import { hasScoredContentChanged } from "@/lib/applications/applicants";
 import { JOB_LEVEL_LABELS, WORK_MODE_LABELS } from "@/lib/jobs/format";
 import {
   addSkills,
@@ -125,7 +127,14 @@ function SkillTagInput({
   );
 }
 
-function JobEditorFormInner({ existing }: { existing: RecruiterJobDetail | null }) {
+function JobEditorFormInner({
+  existing,
+  onStaleScores,
+}: {
+  existing: RecruiterJobDetail | null;
+  /** Called instead of leaving the page when saved edits outdate existing scores. */
+  onStaleScores?: (saved: RecruiterJobDetail) => void;
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -232,7 +241,7 @@ function JobEditorFormInner({ existing }: { existing: RecruiterJobDetail | null 
           ...basePayload,
           ...(deadline !== existing.deadline ? { deadline } : {}),
         };
-        await updateMutation.mutateAsync({
+        const saved = await updateMutation.mutateAsync({
           id: existing.id,
           data: updatePayload,
         });
@@ -250,6 +259,14 @@ function JobEditorFormInner({ existing }: { existing: RecruiterJobDetail | null 
             queryKey: getSearchControllerSearchJobsQueryKey(),
           }),
         ]);
+        if (
+          onStaleScores &&
+          saved.scoredApplicationCount > 0 &&
+          hasScoredContentChanged(existing, saved)
+        ) {
+          onStaleScores(saved);
+          return;
+        }
       } else {
         await createMutation.mutateAsync({
           data: { ...basePayload, deadline },
@@ -281,7 +298,7 @@ function JobEditorFormInner({ existing }: { existing: RecruiterJobDetail | null 
         >
           Tin đã có <strong>{existing.scoredApplicationCount}</strong> đơn được
           chấm theo nội dung cũ. Sau khi lưu, các đơn cũ giữ nguyên điểm cho tới
-          khi bạn bấm chấm lại.
+          khi bạn chấm lại.
         </div>
       )}
 
@@ -478,8 +495,65 @@ export function NewJobView() {
   );
 }
 
+/** Shown after saving edits that outdate existing scores (JOB-03 AC6). */
+function RescoreAllOffer({ job }: { job: RecruiterJobDetail }) {
+  const mutation = useApplicationsControllerRescoreJobApplications();
+
+  return (
+    <div className="mx-auto max-w-lg space-y-4 rounded-lg border border-border p-8 text-center">
+      <h1 className="text-xl font-semibold">Đã lưu tin tuyển dụng</h1>
+      {mutation.isSuccess ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {mutation.data.queuedCount > 0
+            ? `Đang chấm lại ${mutation.data.queuedCount} đơn. Điểm mới sẽ tự cập nhật trong danh sách ứng viên.`
+            : "Không có đơn nào cần chấm lại."}
+        </p>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {job.scoredApplicationCount} đơn đã được chấm theo nội dung cũ. Bạn có
+          muốn chấm lại không? Đơn đã có kết quả cuối được giữ nguyên; mỗi tin
+          chấm lại tất cả được 1 lần mỗi ngày.
+        </p>
+      )}
+      {mutation.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          {apiErrorMessage(
+            mutation.error,
+            "Không thể chấm lại. Vui lòng thử lại.",
+          )}
+        </p>
+      )}
+      <div className="flex flex-wrap justify-center gap-2">
+        {!mutation.isSuccess && (
+          <Button
+            disabled={mutation.isPending}
+            onClick={() => mutation.mutate({ jobId: job.id })}
+          >
+            {mutation.isPending ? "Đang gửi..." : "Chấm lại tất cả"}
+          </Button>
+        )}
+        <Button asChild variant="outline">
+          <Link href={`/recruiter/jobs/${job.id}/applicants`}>
+            Xem ứng viên
+          </Link>
+        </Button>
+        <Button asChild variant="ghost">
+          <Link href="/recruiter/jobs">Về danh sách tin</Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export function EditJobView({ jobId }: { jobId: string }) {
   const query = useMyJobsControllerGetMyJob(jobId);
+  const [staleJob, setStaleJob] = useState<RecruiterJobDetail | null>(null);
+  // Next keeps a left page's state (cacheComponents): show the form next time.
+  useEffect(() => () => setStaleJob(null), []);
+
+  if (staleJob) {
+    return <RescoreAllOffer job={staleJob} />;
+  }
 
   if (query.isPending) {
     return <div className="h-96 animate-pulse rounded-lg bg-muted/40" />;
@@ -515,7 +589,11 @@ export function EditJobView({ jobId }: { jobId: string }) {
           Cập nhật nội dung, kỹ năng hoặc gia hạn hạn nộp hồ sơ.
         </p>
       </div>
-      <JobEditorFormInner key={query.data.updatedAt} existing={query.data} />
+      <JobEditorFormInner
+        key={query.data.updatedAt}
+        existing={query.data}
+        onStaleScores={setStaleJob}
+      />
     </div>
   );
 }

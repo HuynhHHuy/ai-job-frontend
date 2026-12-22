@@ -251,6 +251,13 @@ export function MyJobsView() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {job.applicationCount > 0 && (
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={`/recruiter/jobs/${job.id}/applicants`}>
+                          Ứng viên
+                        </Link>
+                      </Button>
+                    )}
                     <Button asChild size="sm" variant="outline">
                       <Link href={`/recruiter/jobs/${job.id}/edit`}>Sửa</Link>
                     </Button>
