@@ -85,6 +85,16 @@ export function formatDateVi(iso: string): string {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
+/** Formats a UTC timestamp as its Vietnam calendar day, `DD/MM/YYYY`. */
+export function formatTimestampVi(iso: string): string {
+  return new Date(iso).toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Asia/Ho_Chi_Minh",
+  });
+}
+
 function parseNonNegativeInt(raw: string | null): number | undefined {
   if (!raw) return undefined;
   const trimmed = raw.trim();

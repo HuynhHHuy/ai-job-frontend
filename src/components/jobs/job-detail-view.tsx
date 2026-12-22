@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ApplyDialog } from "@/components/applications/apply-dialog";
 import { Button } from "@/components/ui/button";
 import {
   getJobsControllerGetPublicJobQueryKey,
@@ -28,7 +29,7 @@ export function JobDetailView({ jobId }: { jobId: string }) {
       ],
     },
   });
-  const [applyNotice, setApplyNotice] = useState(false);
+  const [isApplying, setIsApplying] = useState(false);
 
   if (isLoading || query.isPending) {
     return (
@@ -121,24 +122,28 @@ export function JobDetailView({ jobId }: { jobId: string }) {
             </Button>
           )}
           {user?.role === "CANDIDATE" && job.viewerHasApplied && (
-            <Button variant="outline" size="lg" disabled>
-              Đã ứng tuyển
+            <Button asChild variant="outline" size="lg">
+              <Link href="/me/applications">Đã ứng tuyển ▸</Link>
             </Button>
           )}
           {user?.role === "CANDIDATE" &&
             !job.viewerHasApplied &&
             job.isAcceptingApplications && (
-              <Button size="lg" onClick={() => setApplyNotice(true)}>
+              <Button size="lg" onClick={() => setIsApplying(true)}>
                 Ứng tuyển
               </Button>
             )}
-          {applyNotice && (
-            <p className="max-w-xs text-xs text-muted-foreground sm:text-right">
-              Giao diện chọn CV và nộp đơn sẽ được bổ sung ở bước tiếp theo.
-            </p>
-          )}
         </div>
       </header>
+
+      {isApplying && (
+        <ApplyDialog
+          jobId={job.id}
+          jobTitle={job.title}
+          companyName={job.company.name}
+          onClose={() => setIsApplying(false)}
+        />
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">

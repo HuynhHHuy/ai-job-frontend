@@ -23,17 +23,8 @@ import {
   MAX_ACTIVE_CVS,
   validateCvPdfFile,
 } from "@/lib/cvs/cv-helpers";
+import { formatTimestampVi } from "@/lib/jobs/format";
 import { CvDetailPanel } from "./cv-detail-panel";
-
-function formatDate(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-}
 
 /** Candidate CV upload & management view (W04/W05, CV-01, CV-02, ADR-007 polling). */
 export function MyCvsView() {
@@ -347,7 +338,7 @@ export function MyCvsView() {
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {formatFileSize(cv.fileSize)} · Tải lên{" "}
-                      {formatDate(cv.createdAt)}
+                      {formatTimestampVi(cv.createdAt)}
                     </p>
                     {cv.aiStatus === "FAILED" && cv.aiError && (
                       <p className="text-xs text-red-700">
