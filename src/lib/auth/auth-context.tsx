@@ -42,10 +42,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setSession = useCallback((auth: AuthResponse) => {
     sessionVersionRef.current += 1;
+    // An expired session leaves the previous user's data in the cache.
+    queryClient.clear();
     setAccessToken(auth.accessToken);
     setUser(auth.user);
     setIsLoading(false);
-  }, []);
+  }, [queryClient]);
 
   const logout = useCallback(async () => {
     sessionVersionRef.current += 1;

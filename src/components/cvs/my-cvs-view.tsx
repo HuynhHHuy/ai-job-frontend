@@ -186,7 +186,7 @@ export function MyCvsView() {
 
   async function handleDelete(cv: CvSummary) {
     const confirmed = window.confirm(
-      `Bạn có chắc muốn xoá CV "${cv.fileName}"?`,
+      `Bạn có chắc muốn xoá CV "${cv.fileName}"? Nếu CV đã dùng để nộp đơn, nhà tuyển dụng vẫn xem được trong đơn đó.`,
     );
     if (!confirmed) return;
 
@@ -296,7 +296,7 @@ export function MyCvsView() {
           <div className="h-24 animate-pulse rounded-lg bg-muted/40" />
           <div className="h-24 animate-pulse rounded-lg bg-muted/40" />
         </div>
-      ) : listQuery.isError ? (
+      ) : listQuery.isError && !listQuery.data ? (
         <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-center space-y-3">
           <p className="text-sm text-destructive">
             {formatCvApiError(listQuery.error, "Không thể tải danh sách CV.")}

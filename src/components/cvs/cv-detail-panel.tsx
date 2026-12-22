@@ -31,7 +31,7 @@ export function CvDetailPanel({ cvId, aiStatus }: CvDetailPanelProps) {
     );
   }
 
-  if (isError) {
+  if (isError && !data) {
     return (
       <div className="mt-4 rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
         {formatCvApiError(error, "Không thể tải chi tiết CV.")}
