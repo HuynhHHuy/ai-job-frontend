@@ -78,7 +78,11 @@ export function ApplyDialog({
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
+    if (!dialog) return;
+    dialog.showModal();
+    // Next keeps a left page mounted but hidden (cacheComponents): a dialog
+    // still open there would block every click on the new page.
+    return () => dialog.close();
   }, []);
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -161,7 +165,10 @@ export function ApplyDialog({
     <dialog
       ref={dialogRef}
       aria-labelledby="apply-dialog-title"
-      onClose={onClose}
+      onClose={(event) => {
+        // StrictMode closes and reopens it in development: not a real close.
+        if (!event.currentTarget.open) onClose();
+      }}
       onCancel={(event) => {
         if (isBusy) event.preventDefault();
       }}
